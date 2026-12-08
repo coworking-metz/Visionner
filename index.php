@@ -105,7 +105,8 @@ cacheHeaders();
                             </div>
                             <div class="c2-photo">
                                 <?php if (!empty($slide['meta']['image'])) { ?>
-                                    <img src="<?= htmlspecialchars($slide['meta']['image']) ?>" style="object-fit: <?= htmlspecialchars($slide['meta']['fit'] ?? '') ?: 'cover' ?>">
+                                    <?php $focal = preg_match('/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/', $slide['meta']['objectPosition'] ?? '') ? $slide['meta']['objectPosition'] : '50% 50%'; ?>
+                                    <img src="<?= htmlspecialchars($slide['meta']['image']) ?>" style="object-fit: <?= htmlspecialchars($slide['meta']['fit'] ?? '') ?: 'cover' ?>; object-position: <?= $focal ?>">
                                 <?php } ?>
                             </div>
                             <?php if (!empty($slide['meta']['url'])) { ?>
