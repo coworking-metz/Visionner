@@ -247,3 +247,184 @@ iframe {
   min-height: 100%;
   transform: translateZ(0);
 }
+
+/* Incrustation « en cours de lecture » (design C) : petite carte chaque minute, grande vignette au lancement. */
+#now-playing {
+  position: fixed;
+  top: 2.4vw;
+  right: 2.4vw;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 0.9vw;
+  max-width: 28vw;
+  padding: 0.4vw 1.5vw 0.4vw 0.4vw;
+  border-radius: 0.9vw;
+  background: rgba(18, 18, 20, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0.6vw 2vw rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(2vw);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+#now-playing.visible { opacity: 1; transform: none; }
+#now-playing .np-pochette {
+  flex: 0 0 auto;
+  width: 3.2vw;
+  height: 3.2vw;
+  border-radius: 0.5vw;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+}
+#now-playing.sans-pochette { padding-left: 1.2vw; }
+#now-playing .np-texte { min-width: 0; line-height: 1.25; }
+#now-playing .np-artiste {
+  font-size: 0.7vw;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #eab234;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#now-playing .np-titre {
+  margin-top: 0.15vw;
+  font-size: 0.95vw;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#now-playing .np-details { display: none; }
+
+/* Grande vignette, au lancement du morceau : pochette carrée, légende dessous. */
+#now-playing.grand {
+  width: 13vw;
+  max-width: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 1.1vw;
+  box-shadow: 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45);
+}
+#now-playing.grand .np-pochette { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
+#now-playing.grand .np-texte { padding: 0.8vw 1vw 0.9vw; }
+#now-playing.grand .np-artiste { font-size: 0.75vw; }
+#now-playing.grand .np-titre { margin-top: 0.2vw; font-size: 1.3vw; }
+#now-playing.grand .np-details {
+  display: block;
+  margin-top: 0.35vw;
+  font-size: 0.7vw;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#now-playing.grand .np-details:empty { display: none; }
+
+/* Jamais de « … » : artiste, titre et album passent à la ligne. */
+#now-playing .np-artiste,
+#now-playing .np-titre,
+#now-playing.grand .np-details {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+/* Plus près du bord, sans ombre portée. */
+#now-playing { top: 1vw; right: 1vw; box-shadow: none; }
+#now-playing.grand { box-shadow: none; }
+
+/* Entrée / sortie en glissement depuis le bord droit de l'écran. */
+#now-playing {
+  opacity: 1;
+  transform: translateX(calc(100% + 2vw));
+  transition: transform 0.55s cubic-bezier(0.5, 0, 0.75, 0);
+}
+#now-playing.visible {
+  transform: none;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Barre de décompte dans la bordure basse : se vide pendant les 10 s d'affichage. */
+#now-playing { overflow: hidden; }
+#now-playing .np-barre {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.2vw;
+  background: #eab234;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+#now-playing.visible .np-barre { animation: np-decompte 10s linear forwards; }
+@keyframes np-decompte { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Composition 2 colonnes : texte à gauche, image à droite (miroir de slide.css de l'admin, en vw/vh). */
+.c2-colonne {
+  --c2-echelle: 1;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 52vw;
+  padding: 3vw 5vw 3vw 5.5vw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 2;
+  text-align: left;
+  font-family: "evelethclean_thin", "Arial";
+  line-height: 1;
+}
+.c2-contenu { max-height: 100%; }
+.c2-photo { position: absolute; right: 0; top: 0; bottom: 0; width: 48vw; z-index: 1; }
+.c2-photo img { width: 100%; height: 100%; display: block; }
+.c2-figure { height: calc(10.5vw * var(--c2-echelle)); margin: 0 0 calc(1.6vw * var(--c2-echelle)) -0.8vw; }
+.c2-emoji { font-size: calc(7vw * var(--c2-echelle)); line-height: 1; }
+.c2-illustration img { height: 100%; width: auto; max-width: 100%; object-fit: contain; display: block; }
+.c2-titre {
+  display: inline-block;
+  margin: 0 0 calc(1.4vw * var(--c2-echelle));
+  padding-bottom: calc(1.2vw * var(--c2-echelle));
+  border-bottom: 0.25vw solid var(--c2-trait, #eab234);
+  font-family: "evelethclean_regular", "Arial black";
+  font-weight: normal;
+  font-size: calc(2.7vw * var(--c2-echelle));
+  line-height: 1.05;
+}
+.c2-corps { font-size: calc(1.75vw * var(--c2-echelle)); line-height: 1.2; }
+.c2-corps p { margin: calc(0.7vw * var(--c2-echelle)) 0 0; }
+.c2-corps p:first-child { margin-top: 0; }
+.c2-corps strong { font-family: "evelethclean_regular", "Arial black"; font-weight: normal; color: inherit; }
+.c2-corps p:has(> strong:only-child) { font-size: 1.5em; line-height: 1.05; }
+.c2-corps > p:first-child:has(> strong:only-child) { display: inline-block; padding-bottom: calc(1.2vw * var(--c2-echelle)); margin-bottom: calc(1.4vw * var(--c2-echelle)); border-bottom: 0.25vw solid var(--c2-trait, #eab234); }
+.c2-corps > p:first-child:has(> strong:only-child) + p { margin-top: 0; }
+/* Un titre est saisi : lui seul porte le filet jaune. */
+.c2-titre + .c2-corps > p:first-child:has(> strong:only-child) { display: block; padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+.c2-titre + .c2-corps > p:first-child:has(> strong:only-child) + p { margin-top: calc(0.7vw * var(--c2-echelle)); }
+.c2-corps .ql-size-small { font-size: 0.8em; }
+.c2-corps .ql-size-large { font-size: 1.3em; }
+.c2-corps .ql-size-huge { font-size: 1.6em; }
+.c2-corps .ql-font-monospace { font-family: monospace; }
+.c2-corps .ql-font-sans-serif { font-family: sans-serif; }
+.c2-corps .ql-font-serif { font-family: serif; }
+.c2-corps .ql-align-center { text-align: center; }
+.c2-corps .ql-align-right { text-align: right; }
+.c2-corps .ql-align-justify { text-align: justify; }
+
+/* Version inversée : image à gauche, texte à droite. */
+.c2-inverse .c2-colonne { left: auto; right: 0; padding: 3vw 5.5vw 3vw 5vw; }
+.c2-inverse .c2-photo { right: auto; left: 0; }

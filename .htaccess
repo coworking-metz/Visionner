@@ -1,0 +1,4 @@
+# Tags d un morceau : /visionner/morceau/<chemin S3>.mp3 -> morceau.php
+# (suffixe .mp3 : Cloudflare met en cache les extensions de fichiers statiques)
+RewriteEngine On
+RewriteRule ^morceau/.+\.mp3$ morceau.php [L]

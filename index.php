@@ -37,6 +37,9 @@ $audiojsUrl  = BASE_URL . '/' . $audiojsFile . '?v=' . date('Y-m-d-H-i-s',filemt
 $websocketjsFile = 'assets/websocket.js';
 $websocketjsPath = __DIR__ . '/' . $websocketjsFile;
 $websocketjsUrl  = BASE_URL . '/' . $websocketjsFile . '?v=' . date('Y-m-d-H-i-s',filemtime($websocketjsPath));
+$c2jsFile = 'assets/composition2.js';
+$c2jsPath = __DIR__ . '/' . $c2jsFile;
+$c2jsUrl  = BASE_URL . '/' . $c2jsFile . '?v=' . date('Y-m-d-H-i-s',filemtime($c2jsPath));
 cacheHeaders();
 //print_r($slide);
 ?>
@@ -59,11 +62,13 @@ cacheHeaders();
     <script src="<?= $websocketjsUrl ?>" defer></script>
     <script src="<?= $audiojsUrl ?>" defer></script>
     <script src="<?= $jsUrl ?>" defer></script>
+    <script src="<?= $c2jsUrl ?>" defer></script>
 </head>
 
 <body>
 
     <audio id="player" controls></audio>
+    <div id="now-playing" aria-hidden="true"><img class="np-pochette" alt="" hidden><div class="np-texte"><div class="np-artiste"></div><div class="np-titre"></div><div class="np-details"></div></div><span class="np-barre"></span></div>
     <div id="screen">
 
     <?php foreach ($slides as $slide) {
@@ -80,6 +85,36 @@ cacheHeaders();
                             <img src="<?= htmlspecialchars($slide['meta']['image']) ?>" class="slide-img">
                         <?php } ?>
 					</div>
+                    <?php } elseif (in_array($slide['type'], ['composition2', 'composition2inv'], true)) { ?>
+                        <div class="slide-body c2<?= $slide['type'] === 'composition2inv' ? ' c2-inverse' : '' ?>">
+                            <?php $trait = preg_match('/^#[0-9a-f]{3,8}$/i', $slide['meta']['accentColor'] ?? '') ? $slide['meta']['accentColor'] : '#EAB234'; ?>
+                            <div class="c2-colonne" style="color: <?= htmlspecialchars($slide['meta']['color'] ?? '') ?: '#ffffff' ?>; --c2-trait: <?= $trait ?>">
+                                <div class="c2-contenu">
+                                    <?php if (!empty($slide['meta']['emojiPrincipal'])) { ?>
+                                        <div class="c2-figure c2-emoji"><?= htmlspecialchars($slide['meta']['emojiPrincipal']) ?></div>
+                                    <?php } else if (!empty($slide['meta']['imagePrincipale'])) { ?>
+                                        <div class="c2-figure c2-illustration"><img src="<?= htmlspecialchars($slide['meta']['imagePrincipale']) ?>"></div>
+                                    <?php } ?>
+                                    <?php if (!empty($slide['meta']['titre'])) { ?>
+                                        <h3 class="c2-titre"><?= htmlspecialchars($slide['meta']['titre']) ?></h3>
+                                    <?php } ?>
+                                    <?php if (!empty($slide['meta']['texte'])) { ?>
+                                        <div class="c2-corps"><?= $slide['meta']['texte'] ?></div>
+                                    <?php } ?>
+                                </div>
+                            </div>
+                            <div class="c2-photo">
+                                <?php if (!empty($slide['meta']['image'])) { ?>
+                                    <img src="<?= htmlspecialchars($slide['meta']['image']) ?>" style="object-fit: <?= htmlspecialchars($slide['meta']['fit'] ?? '') ?: 'cover' ?>">
+                                <?php } ?>
+                            </div>
+                            <?php if (!empty($slide['meta']['url'])) { ?>
+                                <div class="qr">
+                                    <img src="https://tools.coworking-metz.fr/qr/?url=<?= urlencode($slide['meta']['url']) ?>">
+                                </div>
+                            <?php } ?>
+                        </div>
+
                     <?php } elseif ($slide['type'] === 'default') { ?>
                         <div class="slide-body">
                             <?php if ($slide['meta']['url']) { ?>
